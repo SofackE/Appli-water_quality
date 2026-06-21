@@ -1,0 +1,17 @@
+import pandas as pd
+import requests
+
+
+def get_manga_data(query="Top"):
+    """Récupère les données. Si pas de query, prend les plus populaires par défaut."""
+    url = f"https://api.jikan.moe/v4/anime?q={query}&order_by=score&sort=desc&limit=25"
+    try:
+        response = requests.get(url)
+        results = response.json().get("data", [])
+        df = pd.DataFrame(results)
+        if not df.empty:
+            df['genres'] = df['genres'].apply(lambda x: ", ".join([g['name'] for g in x]) if isinstance(x, list) else "")
+            return df, results
+    except:
+        pass
+    return pd.DataFrame(), []
